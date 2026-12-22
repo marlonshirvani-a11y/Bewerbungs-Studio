@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bewerbungs-Studio | Anschreiben &amp; Lebenslauf</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="light">
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <header class="app-header">
+    <div>
+      <h1>Bewerbungs-Studio</h1>
+      <p class="subtitle">Schnell ausfüllen, natürlich formulieren, Lebenslauf im Extrafenster öffnen.</p>
+    </div>
+    <div class="header-actions">
+      <span id="quotaBadge" class="badge">KI-Limit heute: 0 / 12</span>
+      <button type="button" id="themeToggleBtn" class="btn secondary">Dark Mode</button>
+    </div>
+  </header>
+
+  <main class="app-grid">
+    <!-- Linke Spalte: Konto, Schnellstart & Eingaben -->
+    <section class="card" aria-label="Bewerbungsdaten und Schnellstart">
+      <h2>1. Schnellstart &amp; Autofill</h2>
+      <p class="hint">Wähle ein Beispiel oder klicke auf Stärken, um dir Tipparbeit zu sparen.</p>
+      <div id="autofillButtons" class="chip-row"></div>
+
+      <h3>2. Modus &amp; Generator</h3>
+      <div class="field-row">
+        <label for="generatorMode">Generator-Modus</label>
+        <select id="generatorMode">
+          <option value="groq" selected>Groq-KI (Standard, natürlicher Stil)</option>
+          <option value="local">Lokaler Vorlagen-Generator (ohne KI/Key)</option>
+        </select>
+      </div>
+
+      <div class="field-row">
+        <label for="writingStyle">Stil &amp; Tonfall</label>
+        <select id="writingStyle">
+          <option value="bodenstaendig" selected>Bodenständig &amp; klar</option>
+          <option value="modern">Modern &amp; freundlich</option>
+          <option value="klassisch">Klassisch &amp; sachlich</option>
+        </select>
+      </div>
+
+      <h3>3. Deine Daten</h3>
+      <form id="applicationForm">
+        <div class="two-col">
+          <div class="field-row">
+            <label for="fullName">Dein Name</label>
+            <input type="text" id="fullName" placeholder="z. B. Alex Muster" autocomplete="name" />
+          </div>
+          <div class="field-row">
+            <label for="userEmail">Deine E-Mail</label>
+            <input type="email" id="userEmail" placeholder="name@beispiel.de" autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field-row">
+            <label for="targetRole">Gewünschte Stelle</label>
+            <input type="text" id="targetRole" list="roleSuggestions" placeholder="z. B. Ausbildung Fachinformatik" required />
+            <datalist id="roleSuggestions">
+              <option value="Schülerpraktikum im Büro"></option>
+              <option value="Ausbildung zum Fachinformatiker"></option>
+              <option value="Werkstudent Softwareentwicklung"></option>
+              <option value="Nebenjob im Einzelhandel"></option>
+            </datalist>
+          </div>
+          <div class="field-row">
+            <label for="targetCompany">Firma (Auto-Infos möglich)</label>
+            <div class="inline-group">
+              <input type="text" id="targetCompany" placeholder="z. B. Muster GmbH" required />
+              <button type="button" id="lookupCompanyBtn" class="btn secondary">Firma prüfen</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="companyLookupBox" class="info-box" hidden></div>
+
+        <div class="field-row">
+          <label for="strengthsInput">Stärken &amp; Kenntnisse</label>
+          <input type="text" id="strengthsInput" placeholder="z. B. zuverlässig, teamfähig, HTML/CSS" />
+          <div id="strengthChips" class="chip-row"></div>
+        </div>
+
+        <div class="field-row">
+          <label for="experienceInput">Stationen / Erfahrungen (für Lebenslauf &amp; Text)</label>
+          <textarea id="experienceInput" rows="3" placeholder="z. B. 2024–heute: Realschule / Gymnasium; 2025: 2 Wochen Praktikum bei..."></textarea>
+        </div>
+
+        <div class="field-row">
+          <label for="jobAdInput">Stellenanzeige (optional für Passgenauigkeit)</label>
+          <textarea id="jobAdInput" rows="3" placeholder="Füge hier Stichpunkte oder den Text der Stellenanzeige ein..."></textarea>
+        </div>
+
+        <div class="two-col">
+          <div class="field-row">
+            <label for="photoUpload">Profilbild (JPG/PNG/WebP)</label>
+            <input type="file" id="photoUpload" accept="image/png,image/jpeg,image/webp" />
+            <img id="photoPreview" class="avatar-preview" alt="Profilbild-Vorschau" hidden />
+          </div>
+          <div class="field-row">
+            <label for="pdfUpload">PDF-Dokument (Lebenslauf / Zeugnis)</label>
+            <input type="file" id="pdfUpload" accept="application/pdf" />
+            <p id="pdfStatus" class="hint">Keine PDF ausgewählt.</p>
+          </div>
+        </div>
+
+        <div class="button-bar">
+          <button type="submit" id="generateBtn" class="btn primary">Anschreiben erstellen</button>
+          <button type="button" id="suggestMissingBtn" class="btn secondary">Was fehlt noch? (KI-Check)</button>
+          <button type="button" id="openCvWindowBtn" class="btn secondary">Lebenslauf in neuem Fenster</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Rechte Spalte: Ergebnis, Vorschläge, Entwürfe & Konto/Admin -->
+    <section class="card" aria-label="Ergebnis und Verwaltung">
+      <h2>4. Anschreiben &amp; Ergänzungs-Tipps</h2>
+      <p id="statusLine" class="hint">Bereit.</p>
+      <textarea id="letterOutput" rows="12" placeholder="Hier erscheint dein Anschreiben..."></textarea>
+
+      <div class="button-bar">
+        <button type="button" id="copyLetterBtn" class="btn secondary">Text kopieren</button>
+        <button type="button" id="saveDraftBtn" class="btn secondary">Entwurf speichern</button>
+        <button type="button" id="downloadTxtBtn" class="btn secondary">.TXT laden</button>
+      </div>
+
+      <div id="suggestionsBox" class="info-box" hidden></div>
+
+      <h3>5. Gespeicherte Entwürfe</h3>
+      <ul id="draftsList" class="draft-list"></ul>
+
+      <h3>6. Konto &amp; Admin-Zugriff</h3>
+      <p class="hint">Supabase-Config in <code>app.js</code> eintragen für echte Cloud-Datenbank + E-Mail-Login; sonst läuft lokaler Speicher + Admin-Ansicht im Demo-Modus.</p>
+
+      <div class="two-col">
+        <div class="field-row">
+          <label for="authEmail">E-Mail (Nutzer-Login)</label>
+          <input type="email" id="authEmail" placeholder="nutzer@beispiel.de" />
+        </div>
+        <div class="field-row">
+          <label for="authPassword">Passwort</label>
+          <input type="password" id="authPassword" placeholder="Mindestens 6 Zeichen" />
+        </div>
+      </div>
+      <div class="button-bar">
+        <button type="button" id="loginBtn" class="btn secondary">Anmelden</button>
+        <button type="button" id="registerBtn" class="btn secondary">Registrieren</button>
+        <button type="button" id="logoutBtn" class="btn secondary">Abmelden</button>
+      </div>
+      <p id="authStatus" class="hint">Status: Nicht angemeldet (lokaler Modus aktiv).</p>
+
+      <details class="admin-panel">
+        <summary>Admin-Bereich (Benutzername &amp; Passwort)</summary>
+        <div class="two-col">
+          <div class="field-row">
+            <label for="adminUserInput">Admin-Benutzername</label>
+            <input type="text" id="adminUserInput" placeholder="Admin-Benutzername" />
+          </div>
+          <div class="field-row">
+            <label for="adminPassInput">Admin-Passwort</label>
+            <input type="password" id="adminPassInput" placeholder="Admin-Passwort" />
+          </div>
+        </div>
+        <button type="button" id="adminUnlockBtn" class="btn secondary">Admin-Daten anzeigen</button>
+        <div id="adminDataContainer" hidden></div>
+      </details>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
